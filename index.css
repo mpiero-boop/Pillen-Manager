@@ -1,0 +1,706 @@
+
+import React, { useState, useRef, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+
+// Hilfs-Hook für den localStorage
+function useLocalStorage<T>(key: string, initialValue: T): [T, React.Dispatch<React.SetStateAction<T>>] {
+    const [storedValue, setStoredValue] = useState<T>(() => {
+        try {
+            if (typeof window === 'undefined') {
+                return initialValue;
+            }
+            const item = window.localStorage.getItem(key);
+            return item ? JSON.parse(item) : initialValue;
+        } catch (error) {
+            // KORREKTUR: Klammern zum catch-Block hinzugefügt, um Syntaxfehler und nachfolgende Parsing-Probleme zu beheben.
+            console.error(`Error reading localStorage key “${key}”:`, error);
+            return initialValue;
+        }
+    });
+
+    const setValue = (value: T | ((val: T) => T)) => {
+        try {
+            const valueToStore = value instanceof Function ? value(storedValue) : value;
+            setStoredValue(valueToStore);
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem(key, JSON.stringify(valueToStore));
+            }
+        } catch (error) {
+            console.error(`Error setting localStorage key “${key}”:`, error);
+        }
+    };
+
+    return [storedValue, setValue];
+}
+
+const DEFAULT_SOUND_DATA_URL = 'data:audio/mpeg;base64,SUQzBAAAAAAAI VRYWAAAAAABAAAADwAABA1NRVAAAAASTUVOVE8AABE2LjIuMjU0AAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAAA4gAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAABIgAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAACggAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAACwgAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAADAgAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAADggAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAADwgAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAAD4gAAAAP/2//8AAAAAACYAZwBqAFAAgAEAAAAOAAA//wAAnUD/9H/9EAAAAQAAAAAADwAABA1TeW5jUG9zAAAAAQAAAAD//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/9P/9AAAAAABQgwAA';
+
+type PageKey = 'profile' | 'plan' | 'pharmacy' | 'settings';
+
+interface Page {
+    key: PageKey;
+    title: string;
+    icon: string;
+}
+
+const PAGES: Page[] = [
+    { key: 'profile', title: 'Mein Profil', icon: 'person' },
+    { key: 'plan', title: 'Einnahme-Plan', icon: 'calendar_month' },
+    { key: 'pharmacy', title: 'Apotheke', icon: 'local_pharmacy' },
+    { key: 'settings', title: 'Einstellungen', icon: 'settings' },
+];
+
+interface Profile {
+    id: string;
+    patient: string;
+    dob: string;
+    doctorName: string;
+    doctorPhone: string;
+}
+
+interface Medication {
+    id: string;
+    name: string;
+    strength: string;
+}
+
+const initialProfiles: Profile[] = [
+    { id: '1', patient: 'Max Mustermann', dob: '01.01.1980', doctorName: 'Allwissend', doctorPhone: '0123456789' },
+    { id: '2', patient: 'Erika Musterfrau', dob: '12.05.1975', doctorName: 'Freundlich', doctorPhone: '0987654321' }
+];
+
+
+interface ProfilePageProps {
+    profiles: Profile[];
+    setProfiles: React.Dispatch<React.SetStateAction<Profile[]>>;
+    selectedProfileId: string;
+    setSelectedProfileId: React.Dispatch<React.SetStateAction<string>>;
+}
+
+const ProfilePage = ({ profiles, setProfiles, selectedProfileId, setSelectedProfileId }: ProfilePageProps) => {
+    // Lokaler State für Formulardaten, um ein erneutes Rendern bei jedem Tastenanschlag in der übergeordneten Komponente zu vermeiden
+    const [formData, setFormData] = useState<Omit<Profile, 'id'>>({
+        patient: '',
+        dob: '',
+        doctorName: '',
+        doctorPhone: '',
+    });
+    const patientInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        const selectedProfile = profiles.find(p => p.id === selectedProfileId);
+        if (selectedProfile) {
+            // KORREKTUR: Undefinierte Variable 'selected' zu 'selectedProfile' korrigiert.
+            const doctorName = selectedProfile.doctorName.replace(/^(Dr\.med\.|Dr\.)\s*/i, '');
+            setFormData({
+                patient: selectedProfile.patient,
+                dob: selectedProfile.dob,
+                doctorName: doctorName,
+                doctorPhone: selectedProfile.doctorPhone,
+            });
+        } else if (profiles.length > 0) {
+            // Wenn die selectedId ungültig ist, das erste Profil auswählen
+            setSelectedProfileId(profiles[0].id);
+        } else {
+            // Wenn keine Profile vorhanden sind, das Formular leeren
+             setFormData({ patient: '', dob: '', doctorName: '', doctorPhone: '' });
+        }
+    }, [selectedProfileId, profiles, setSelectedProfileId]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleProfileChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setSelectedProfileId(e.target.value);
+    };
+
+    const handleSave = (e: React.FormEvent) => {
+        e.preventDefault();
+        setProfiles(profiles.map(p => 
+            p.id === selectedProfileId ? { id: selectedProfileId, ...formData } : p
+        ));
+        alert('Profil gespeichert!');
+    };
+
+    const handleAddProfile = () => {
+        const newId = `profile_${Date.now()}`;
+        const newProfile: Profile = {
+            id: newId,
+            patient: '',
+            dob: '',
+            doctorName: '',
+            doctorPhone: '',
+        };
+        const newProfiles = [...profiles, newProfile];
+        setProfiles(newProfiles);
+        setSelectedProfileId(newId);
+        patientInputRef.current?.focus();
+    };
+
+    const handleDeleteProfile = () => {
+        if (profiles.length <= 1) {
+            alert('Das letzte Profil kann nicht gelöscht werden.');
+            return;
+        }
+
+        const currentProfile = profiles.find(p => p.id === selectedProfileId);
+        if (window.confirm(`Sind Sie sicher, dass Sie das Profil "${currentProfile?.patient}" löschen möchten?`)) {
+            const newProfiles = profiles.filter(p => p.id !== selectedProfileId);
+            setProfiles(newProfiles);
+            // Das erste Profil in der Liste nach dem Löschen auswählen
+            setSelectedProfileId(newProfiles[0]?.id || '');
+        }
+    };
+    
+    if (!selectedProfileId && profiles.length === 0) {
+        return (
+             <div style={{textAlign: 'center', width: '100%'}}>
+                 <p className="info-text">Bitte erstellen Sie ein Profil.</p>
+                 <button type="button" className="save-button" onClick={handleAddProfile}>Profil erstellen</button>
+             </div>
+        )
+    }
+
+    return (
+        <form className="profile-form" onSubmit={handleSave} style={{width: '100%'}}>
+            <div className="form-group">
+                <label htmlFor="profile-select">Profil auswählen</label>
+                <div className="profile-selection-container">
+                    <div className="profile-selector">
+                        <select id="profile-select" value={selectedProfileId} onChange={handleProfileChange}>
+                            {profiles.map(profile => (
+                                <option key={profile.id} value={profile.id}>{profile.patient}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <button type="button" className="add-profile-button" aria-label="Profil hinzufügen" onClick={handleAddProfile}>
+                        <span className="material-symbols-outlined">person_add</span>
+                    </button>
+                    <button 
+                        type="button" 
+                        className="delete-profile-button" 
+                        aria-label="Profil löschen" 
+                        onClick={handleDeleteProfile} 
+                        disabled={profiles.length <= 1}
+                    >
+                        <span className="material-symbols-outlined">delete</span>
+                    </button>
+                </div>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="patient">Patient</label>
+                <input type="text" id="patient" name="patient" placeholder="Max Mustermann" value={formData.patient} onChange={handleInputChange} required ref={patientInputRef} />
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="dob">Geburtsdatum</label>
+                <input type="text" id="dob" name="dob" placeholder="01.01.1980" value={formData.dob} onChange={handleInputChange} />
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="doctorName">Name des Arztes</label>
+                <div className="input-with-prefix">
+                    <span className="input-prefix">Dr.med. </span>
+                    <input type="text" id="doctorName" name="doctorName" placeholder="Allwissend" value={formData.doctorName} onChange={handleInputChange} />
+                </div>
+            </div>
+
+            <div className="form-group">
+                <label htmlFor="doctorPhone">Telefonnummer des Arztes</label>
+                 <div className="input-with-icon">
+                    <input type="tel" id="doctorPhone" name="doctorPhone" placeholder="0123 456789" value={formData.doctorPhone} onChange={handleInputChange} />
+                    <a href={`tel:${formData.doctorPhone}`} className="material-symbols-outlined call-icon" aria-label="Arzt anrufen">call</a>
+                </div>
+            </div>
+
+            <button type="submit" className="save-button">Speichern</button>
+        </form>
+    );
+};
+
+const DayOfWeekPicker = ({ activeDays, onDayToggle }: { activeDays: string[]; onDayToggle: (day: string) => void }) => {
+    const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+    return (
+        <div className="day-of-week-picker">
+            {days.map(day => (
+                <button
+                    type="button"
+                    key={day}
+                    className={`day-of-week-picker-button ${activeDays.includes(day) ? 'active' : ''}`}
+                    onClick={() => onDayToggle(day)}
+                    aria-pressed={activeDays.includes(day)}
+                >
+                    {day}
+                </button>
+            ))}
+        </div>
+    );
+};
+
+interface ScheduleItem {
+    id: string;
+    time: string;
+    quantity: string;
+    days: string[];
+}
+
+interface ScheduledMed {
+    id: string;
+    medId: string;
+    schedule: ScheduleItem[];
+    isActive: boolean;
+}
+
+
+interface PlanSettings {
+    scheduledMeds: ScheduledMed[];
+}
+
+interface AddMedicationModalProps {
+    onClose: () => void;
+    onAddMed: (medId: string) => void;
+    availableMeds: Medication[];
+}
+
+const AddMedicationModal = ({ onClose, onAddMed, availableMeds }: AddMedicationModalProps) => {
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <h2 className="modal-title">Medikament auswählen</h2>
+                {availableMeds.length > 0 ? (
+                    <div className="medication-list">
+                        {availableMeds.map(med => (
+                            <button key={med.id} className="medication-select-item" onClick={() => onAddMed(med.id)}>
+                                <div className="medication-info">
+                                    <span className="medication-name">{med.name}</span>
+                                    {med.strength && <span className="medication-strength">{med.strength} mg</span>}
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <p className="info-text" style={{padding: 0}}>Bitte fügen Sie zuerst Medikamente in Ihrer Apotheke hinzu.</p>
+                )}
+                 <button className="close-modal-button" onClick={onClose}>Schließen</button>
+            </div>
+        </div>
+    );
+};
+
+
+interface ScheduleEditModalProps {
+    medication: Medication;
+    initialSchedule: ScheduleItem[];
+    initialEditingItemId?: string | null;
+    onClose: () => void;
+    onSave: (newSchedule: ScheduleItem[]) => void;
+}
+
+const ScheduleEditModal = ({ medication, initialSchedule, initialEditingItemId = null, onClose, onSave }: ScheduleEditModalProps) => {
+    const [schedule, setSchedule] = useState<ScheduleItem[]>(initialSchedule);
+    const [editingItemId, setEditingItemId] = useState<string | null>(initialEditingItemId);
+    const [newTime, setNewTime] = useState('');
+    const [newQuantity, setNewQuantity] = useState('');
+    const [newDays, setNewDays] = useState<string[]>(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+    const timeInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (!editingItemId) {
+            timeInputRef.current?.focus();
+        }
+    }, []);
+
+    useEffect(() => {
+        if (editingItemId) {
+            const itemToEdit = schedule.find(item => item.id === editingItemId);
+            if (itemToEdit) {
+                setNewTime(itemToEdit.time);
+                // KORREKTUR: Tippfehler von `itemToToEdit` zu `itemToEdit` korrigiert.
+                setNewQuantity(itemToEdit.quantity);
+                setNewDays(itemToEdit.days);
+                timeInputRef.current?.focus();
+            } else {
+                setEditingItemId(null); // Element wurde gelöscht, zurücksetzen.
+            }
+        } else {
+            // Formular für neuen Eintrag zurücksetzen
+            setNewTime('');
+            setNewQuantity('');
+            setNewDays(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+        }
+    }, [editingItemId, schedule]);
+
+    const handleDayToggle = (day: string) => {
+        setNewDays(prevDays =>
+            prevDays.includes(day)
+                ? prevDays.filter(d => d !== day)
+                : [...prevDays, day].sort((a, b) => ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].indexOf(a) - ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].indexOf(b))
+        );
+    };
+
+    const handleTimeInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
+        const digits = val.replace(/\D/g, '').slice(0, 4);
+
+        let formattedTime = digits;
+        if (digits.length > 2) {
+            formattedTime = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+        }
+        
+        setNewTime(formattedTime);
+    };
+
+    const handleFormSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const timeRegex = /^(?:2[0-3]|[01]?[0-9]):[0-5][0-9]$/;
+        if (!newTime.trim() || !newQuantity.trim() || !timeRegex.test(newTime.trim())) {
+            alert('Bitte geben Sie eine gültige Zeit im Format HH:MM und eine Menge an.');
+            return;
+        }
+
+        if (editingItemId) {
+            const updatedSchedule = schedule.map(item =>
+                item.id === editingItemId
+                    ? { ...item, time: newTime, quantity: newQuantity, days: newDays }
+                    : item
+            );
+            setSchedule(updatedSchedule.sort((a, b) => a.time.localeCompare(b.time)));
+            setEditingItemId(null); // Zurück in den "Hinzufügen"-Modus, was einen vollständigen Formular-Reset über useEffect auslöst
+        } else {
+            const newItem: ScheduleItem = {
+                id: `scheduleitem_${Date.now()}_${Math.random()}`,
+                time: newTime,
+                quantity: newQuantity,
+                days: newDays,
+            };
+            setSchedule(prev => [...prev, newItem].sort((a,b) => a.time.localeCompare(b.time)));
+            // Nur das Zeitfeld für schnelleres Hinzufügen leeren. Menge und Tage bleiben erhalten.
+            setNewTime('');
+        }
+        
+        timeInputRef.current?.focus();
+    };
+
+    const handleRemove = (idToRemove: string) => {
+        if (editingItemId === idToRemove) {
+            setEditingItemId(null); // Formular zurücksetzen, wenn das bearbeitete Element gelöscht wird
+        }
+        setSchedule(schedule.filter(item => item.id !== idToRemove));
+    };
+
+    const handleSaveClick = () => {
+        onSave(schedule);
+    };
+
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                <h2 className="modal-title">Zeiten für {medication.name}</h2>
+
+                <div className="schedule-edit-list">
+                    {schedule.map(item => (
+                        <div
+                            key={item.id}
+                            className={`schedule-edit-item ${editingItemId === item.id ? 'editing' : ''}`}
+                            onClick={() => setEditingItemId(prevId => (prevId === item.id ? null : item.id))}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setEditingItemId(prevId => (prevId === item.id ? null : item.id))}
+                        >
+                            <div className="schedule-edit-item-details">
+                                <div className="schedule-edit-item-main">
+                                    <span className="schedule-edit-item-time">{item.time}</span>
+                                    <span className="schedule-edit-item-quantity">{item.quantity} Stk.</span>
+                                </div>
+                            </div>
+                            <button
+                                className="remove-schedule-item-button"
+                                onClick={(e) => {
+                                    e.stopPropagation(); // Verhindern, dass der Bearbeiten-onClick auf dem übergeordneten Div ausgelöst wird
+                                    handleRemove(item.id);
+                                }}
+                                aria-label={`Einnahme um ${item.time} entfernen`}
+                            >
+                                <span className="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    ))}
+                    {schedule.length === 0 && (
+                        <p className="info-text" style={{ padding: '1rem 0' }}>Keine Zeiten für dieses Medikament festgelegt.</p>
+                    )}
+                </div>
+
+                <form className="schedule-add-form" onSubmit={handleFormSubmit}>
+                    <DayOfWeekPicker activeDays={newDays} onDayToggle={handleDayToggle} />
+                    <div className="schedule-add-form-inputs">
+                        <input
+                            type="text"
+                            value={newTime}
+                            onChange={handleTimeInputChange}
+                            className="time-input"
+                            required
+                            aria-label="Neue Einnahmezeit im Format HH:MM"
+                            ref={timeInputRef}
+                            placeholder="HH:MM"
+                            maxLength={5}
+                        />
+                        <div className="quantity-control">
+                            <input
+                                type="number"
+                                value={newQuantity}
+                                onChange={(e) => setNewQuantity(e.target.value)}
+                                className="quantity-input"
+                                placeholder="Menge"
+                                step="0.1"
+                                min="0"
+                                required
+                                aria-label="Menge für neue Einnahmezeit"
+                            />
+                            <span>Stk.</span>
+                        </div>
+                        <button type="submit" className="add-schedule-item-button" aria-label={editingItemId ? "Änderungen speichern" : "Einnahmezeit hinzufügen"}>
+                            <span className="material-symbols-outlined">{editingItemId ? 'check' : 'add'}</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div className="modal-actions">
+                    <button className="modal-button-secondary" onClick={onClose}>Abbrechen</button>
+                    <button className="modal-button-primary" onClick={handleSaveClick}>Speichern</button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const formatDays = (days: string[]): string => {
+    if (days.length === 7) return 'Täglich';
+    if (days.length === 5 && ['Mo', 'Di', 'Mi', 'Do', 'Fr'].every(d => days.includes(d))) return 'Wochentags';
+    if (days.length === 2 && ['Sa', 'So'].every(d => days.includes(d))) return 'Wochenende';
+    if (days.length === 0) return 'Keine Tage';
+    return days.join(', ');
+};
+
+interface PlanPageProps {
+    selectedProfileId: string;
+    planSettings: Record<string, PlanSettings>;
+    setPlanSettings: React.Dispatch<React.SetStateAction<Record<string, PlanSettings>>>;
+    medications: Record<string, Medication[]>;
+    confirmations: Record<string, 'confirmed' | 'missed'>;
+    onToggleConfirmation: (scheduleItemId: string) => void;
+}
+
+const PlanPage = ({ selectedProfileId, planSettings, setPlanSettings, medications, confirmations, onToggleConfirmation }: PlanPageProps) => {
+    const [isAddMedModalOpen, setAddMedModalOpen] = useState(false);
+    const [editingMed, setEditingMed] = useState<ScheduledMed | null>(null);
+    const [editingScheduleItemId, setEditingScheduleItemId] = useState<string | null>(null);
+    const selectedDate = new Date();
+
+    const [draggedId, setDraggedId] = useState<string | null>(null);
+    const [dragIndicator, setDragIndicator] = useState<{id: string, position: 'top' | 'bottom'} | null>(null);
+
+
+    const handleToggleMedActive = (scheduledMedId: string) => {
+        setPlanSettings(prev => {
+            const currentSettings = prev[selectedProfileId] || { scheduledMeds: [] };
+            return {
+                ...prev,
+                [selectedProfileId]: {
+                    ...currentSettings,
+                    scheduledMeds: currentSettings.scheduledMeds.map(med =>
+                        med.id === scheduledMedId ? { ...med, isActive: !med.isActive } : med
+                    ),
+                },
+            }
+        });
+    };
+
+    if (!selectedProfileId) {
+        return <p className="info-text">Bitte wählen Sie ein Profil aus, um den Einnahme-Plan zu sehen.</p>;
+    }
+
+    const currentSettings = planSettings[selectedProfileId] || { scheduledMeds: [] };
+    const profileMedications = medications[selectedProfileId] || [];
+    
+    // Erlaube das mehrfache Hinzufügen desselben Medikaments
+    const availableMeds = profileMedications;
+
+    const handleAddMedToPlan = (medId: string) => {
+        const newScheduledMed: ScheduledMed = {
+            id: `scheduled_${Date.now()}_${Math.random()}`,
+            medId,
+            schedule: [],
+            isActive: true,
+        };
+        setPlanSettings(prev => {
+            const currentSettings = prev[selectedProfileId] || { scheduledMeds: [] };
+            return {
+                ...prev,
+                [selectedProfileId]: {
+                    ...currentSettings,
+                    scheduledMeds: [...currentSettings.scheduledMeds, newScheduledMed]
+                }
+            }
+        });
+        setAddMedModalOpen(false);
+        setEditingMed(newScheduledMed);
+        setEditingScheduleItemId(null);
+    };
+
+    const handleRemoveMedFromPlan = (scheduledMedId: string) => {
+        setPlanSettings(prev => ({
+            ...prev,
+            [selectedProfileId]: {
+                ...currentSettings,
+                scheduledMeds: currentSettings.scheduledMeds.filter(m => m.id !== scheduledMedId)
+            }
+        }));
+    };
+    
+    const handleSaveSchedule = (scheduledMedId: string, newSchedule: ScheduleItem[]) => {
+        setPlanSettings(prev => ({
+            ...prev,
+            [selectedProfileId]: {
+                ...currentSettings,
+                scheduledMeds: currentSettings.scheduledMeds.map(med =>
+                    med.id === scheduledMedId ? { ...med, schedule: newSchedule } : med
+                ),
+            },
+        }));
+        setEditingMed(null);
+    };
+
+    const medToEditDetails = editingMed ? profileMedications.find(m => m.id === editingMed.medId) : null;
+    
+    const handleDragStart = (e: React.DragEvent, id: string) => {
+        setDraggedId(id);
+        e.dataTransfer.effectAllowed = 'move';
+    };
+
+    const handleDragOver = (e: React.DragEvent, id: string) => {
+        e.preventDefault();
+        if (!draggedId || id === draggedId) return;
+
+        const dropTargetElement = e.currentTarget;
+        const rect = dropTargetElement.getBoundingClientRect();
+        const position = e.clientY - rect.top > rect.height / 2 ? 'bottom' : 'top';
+        
+        setDragIndicator({ id, position });
+    };
+
+    const handleDragLeave = () => {
+        setDragIndicator(null);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        if (!draggedId || !dragIndicator) {
+            setDraggedId(null);
+            setDragIndicator(null);
+            return;
+        }
+
+        const { id: droppedOnId, position } = dragIndicator;
+        const currentMeds = currentSettings.scheduledMeds;
+        const draggedItem = currentMeds.find(med => med.id === draggedId);
+        
+        if (!draggedItem) return;
+        
+        const remainingMeds = currentMeds.filter(med => med.id !== draggedId);
+        let dropIndex = remainingMeds.findIndex(med => med.id === droppedOnId);
+        
+        if (position === 'bottom') {
+            dropIndex++;
+        }
+
+        remainingMeds.splice(dropIndex, 0, draggedItem);
+        
+        setPlanSettings(prev => ({
+            ...prev,
+            [selectedProfileId]: {
+                ...currentSettings,
+                scheduledMeds: remainingMeds,
+            },
+        }));
+
+        setDraggedId(null);
+        setDragIndicator(null);
+    };
+
+    const handleDragEnd = () => {
+        setDraggedId(null);
+        setDragIndicator(null);
+    };
+
+    return (
+        <div className="plan-page">
+            <button className="add-med-to-plan-button" onClick={() => setAddMedModalOpen(true)}>
+                + Medikament hinzufügen
+            </button>
+
+            <section className="plan-section">
+                <h2 className="medication-list-title">Geplante Einnahmen</h2>
+                 {currentSettings.scheduledMeds.length > 0 ? (
+                    <div className="medication-list">
+                        {currentSettings.scheduledMeds.map(scheduledMed => {
+                            const medDetails = profileMedications.find(m => m.id === scheduledMed.medId);
+                            if (!medDetails) {
+                                return (
+                                    <div key={scheduledMed.id} className="medication-item scheduled-med-item inactive">
+                                        <div className="scheduled-med-header">
+                                            <div className="medication-info">
+                                                <span className="medication-name" style={{ fontStyle: 'italic' }}>Unbekanntes Medikament</span>
+                                            </div>
+                                            <div className="scheduled-med-actions">
+                                                <button
+                                                    className="delete-med-button"
+                                                    onClick={() => handleRemoveMedFromPlan(scheduledMed.id)}
+                                                    aria-label={`Entferne unbekanntes Medikament vom Plan`}
+                                                >
+                                                    <span className="material-symbols-outlined">delete</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                         <div className="schedule-display">
+                                            <p className="no-schedule-text">Dieses Medikament wurde aus Ihrer Apotheke entfernt.</p>
+                                        </div>
+                                    </div>
+                                );
+                            }
+                            const isInactive = !scheduledMed.isActive;
+                            
+                            const dayMap = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+                            const selectedDayName = dayMap[selectedDate.getDay()];
+                            
+                             const isDragging = draggedId === scheduledMed.id;
+                             const isDropTargetTop = dragIndicator?.id === scheduledMed.id && dragIndicator.position === 'top';
+                             const isDropTargetBottom = dragIndicator?.id === scheduledMed.id && dragIndicator.position === 'bottom';
+
+                            return (
+                                <div 
+                                    key={scheduledMed.id} 
+                                    className={
+                                        `medication-item scheduled-med-item 
+                                        ${isInactive ? 'inactive' : ''} 
+                                        ${isDragging ? 'dragging' : ''} 
+                                        ${isDropTargetTop ? 'drop-target-top' : ''}
+                                        ${isDropTargetBottom ? 'drop-target-bottom' : ''}`
+                                    }
+                                    draggable={!isInactive}
+                                    onDragStart={(e) => handleDragStart(e, scheduledMed.id)}
+                                    onDragOver={(e) => handleDragOver(e, scheduledMed.id)}
+                                    onDragLeave={handleDragLeave}
+                                    onDrop={handleDrop}
+                                    onDragEnd={handleDragEnd}
+                                >
+                                    <div className="scheduled-med-header">
+                                        <span className="material-symbols-outlined drag-handle">drag_indicator</span>
+                                        <div className="medication-info">
+                                            <span className="medication-name">{medDetails.name}</span>
+                                            {medDetails.strength && <span className="medication-strength">{medDetails.strength} mg</span>}
+                                        </div>
+                                        <div className="scheduled

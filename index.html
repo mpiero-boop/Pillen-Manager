@@ -1,0 +1,1352 @@
+
+
+:root {
+    /* Angepasste Farben für einen helleren, "weiseren" Look mit stärkerem Kontrast */
+    --body-bg-color: #E0E5EC;
+    --bg-color: #F3F6F9;
+    --primary-color: #2962FF; /* Einheitliches Blau für alle Texte und den Button */
+    --primary-color-light: #558BFF;
+    --primary-color-dark: #1E48B5;
+    --danger-color: #D32F2F; /* Red for delete/danger actions */
+    --success-color: #2E7D32; /* Green for confirmation */
+    --text-color: var(--primary-color);
+    --input-text-color: #333333; /* Dunkelgrau für Eingabefelder */
+    --shadow-light: #FFFFFF;
+    --shadow-dark: #A3B1C6; /* Angepasst an den neuen Hintergrund */
+
+    /* Stärkere Schatten für einen deutlicheren 3D-Effekt */
+    --neumorph-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+    --neumorph-shadow-strong: 15px 15px 30px var(--shadow-dark), -15px -15px 30px var(--shadow-light);
+    --neumorph-shadow-inset: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden; /* Prevent body scroll */
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--body-bg-color);
+    color: var(--text-color);
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem 0;
+}
+
+#root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    max-height: 900px; /* Max-height for larger screens */
+    margin: 0 auto;
+    background-color: var(--bg-color);
+    position: relative;
+    border-radius: 24px;
+    box-shadow: var(--neumorph-shadow-strong); /* Verwendet den neuen, stärkeren Schatten */
+    overflow: hidden;
+}
+
+.page-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem; /* Reduced bottom padding */
+    gap: 1rem;
+    overflow-y: auto;
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative; /* Positioning context for the icon */
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    text-shadow: 1px 1px 1px var(--shadow-light);
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.page-title .material-symbols-outlined {
+    position: absolute;
+    left: 0;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background-color: var(--bg-color);
+    flex-shrink: 0;
+    width: 100%;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    color: #A3B1C6; /* Muted color for inactive icons */
+    box-shadow: var(--neumorph-shadow);
+}
+
+.nav-item.active {
+    color: var(--primary-color);
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+.nav-item:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.nav-item .material-symbols-outlined {
+    font-size: 28px;
+    transition: color 0.2s ease-in-out;
+}
+
+/* Form Styles */
+.profile-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-group label {
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    padding-left: 10px;
+}
+
+.profile-form select,
+.profile-form input[type="text"],
+.profile-form input[type="tel"] {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--bg-color);
+    font-size: 1rem;
+    color: var(--input-text-color);
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+}
+
+/* Unified 3D inset effect and height for all form fields */
+.profile-form input[type="text"],
+.profile-form input[type="tel"],
+.profile-form select {
+    box-shadow: var(--neumorph-shadow-inset); /* Verwendet den neuen, stärkeren Innenschatten */
+    height: 56px; /* Enforce consistent height */
+}
+
+.profile-form ::placeholder {
+    color: #999999;
+    opacity: 1;
+}
+
+.profile-form select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.profile-selection-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.profile-selector {
+    position: relative;
+    flex-grow: 1;
+}
+
+.profile-selector::after {
+    content: 'expand_more';
+    font-family: 'Material Symbols Outlined';
+    font-weight: 400;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--primary-color);
+}
+
+.input-with-icon,
+.input-with-prefix {
+    position: relative;
+}
+
+.input-with-icon .material-symbols-outlined {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--primary-color);
+    font-size: 24px;
+}
+
+.input-with-prefix .input-prefix {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--input-text-color);
+    font-size: 1rem;
+}
+
+.input-with-icon .call-icon {
+    pointer-events: auto;
+    cursor: pointer;
+    text-decoration: none;
+    z-index: 2;
+    transition: transform 0.1s ease-in-out;
+}
+
+.input-with-icon .call-icon:active {
+    transform: translateY(-50%) scale(0.9);
+}
+
+.profile-form .input-with-icon input[type="tel"] {
+     padding-left: 52px; /* 18px icon position + 24px icon width + 10px gap */
+}
+
+.profile-form .input-with-prefix input[type="text"] {
+    padding-left: 80px; /* Platz für "Dr.med. " Präfix */
+}
+
+
+/* Unified focus style for better accessibility and UX */
+.profile-form input:focus-visible,
+.profile-form select:focus-visible {
+     box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+
+
+.save-button,
+.add-profile-button,
+.delete-profile-button {
+    height: 56px; /* Match form field height */
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+}
+
+.save-button:active,
+.add-profile-button:active,
+.delete-profile-button:active:not(:disabled) {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.save-button:focus-visible,
+.add-profile-button:focus-visible,
+.delete-profile-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+.save-button {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    margin: 2rem auto 0;
+    background-color: var(--bg-color);
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.add-profile-button,
+.delete-profile-button {
+    flex-shrink: 0;
+    width: 56px;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.add-profile-button .material-symbols-outlined,
+.delete-profile-button .material-symbols-outlined {
+    font-size: 28px;
+}
+
+.add-profile-button {
+    color: var(--primary-color);
+}
+
+.delete-profile-button {
+    color: var(--danger-color);
+}
+
+.delete-profile-button:disabled {
+    color: #A3B1C6; /* Muted color */
+    cursor: not-allowed;
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+/* Styles for Plan Page */
+.plan-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.plan-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.day-of-week-picker {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.day-of-week-picker-button {
+    flex-grow: 1;
+    height: 36px;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+}
+
+.day-of-week-picker-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+.day-of-week-picker-button:active:not(.active) {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.day-of-week-picker-button.active {
+    color: var(--primary-color);
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+
+/* Styles for Pharmacy Page */
+.pharmacy-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.info-text {
+    text-align: center;
+    color: var(--text-color);
+    padding: 2rem;
+}
+
+.medication-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.medication-input-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.medication-input-row .med-input,
+.medication-form > .med-input {
+    flex-grow: 1;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--bg-color);
+    font-size: 1rem;
+    color: var(--input-text-color);
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    box-shadow: var(--neumorph-shadow-inset);
+    height: 56px;
+}
+
+.medication-input-row .med-input::placeholder,
+.medication-form > .med-input::placeholder {
+    color: #999999;
+    opacity: 1;
+}
+
+.medication-input-row .med-input:focus-visible,
+.medication-form > .med-input:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+
+.strength-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.strength-unit {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-color);
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.strength-input-wrapper .med-input {
+    padding-right: 55px;
+}
+
+
+.add-med-button {
+    height: 56px;
+    width: 56px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-color);
+}
+.add-med-button .material-symbols-outlined {
+    font-size: 28px;
+}
+
+.add-med-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+.add-med-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+.medication-list-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.medication-list-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    width: 100%;
+    text-align: center;
+}
+
+.medication-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+}
+
+.medication-item,
+.medication-select-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    background-color: var(--bg-color);
+    border-radius: 12px;
+}
+
+.medication-item {
+    justify-content: space-between;
+    transition: opacity 0.3s ease;
+    box-shadow: var(--neumorph-shadow);
+    position: relative;
+}
+
+.medication-select-item {
+    justify-content: flex-start;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    text-align: left;
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+.medication-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex-grow: 1;
+}
+
+.medication-name {
+    font-weight: 600;
+    color: var(--input-text-color);
+}
+
+.medication-strength {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.delete-med-button {
+    height: 44px;
+    width: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--danger-color);
+}
+
+.delete-med-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.delete-med-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--danger-color), var(--neumorph-shadow);
+}
+
+/* Styles for Settings Page */
+.settings-page {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.sound-selection-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sound-selector {
+    position: relative;
+    flex-grow: 1;
+}
+
+.sound-selector::after {
+    content: 'expand_more';
+    font-family: 'Material Symbols Outlined';
+    font-weight: 400;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--primary-color);
+}
+
+.settings-page select {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--bg-color);
+    font-size: 1rem;
+    color: var(--input-text-color);
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    box-shadow: var(--neumorph-shadow-inset);
+    height: 56px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+.settings-page select:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+
+.test-sound-button,
+.upload-sound-button {
+    height: 56px;
+    width: 56px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-color);
+}
+
+.test-sound-button .material-symbols-outlined,
+.upload-sound-button .material-symbols-outlined {
+    font-size: 28px;
+}
+
+.test-sound-button:active:not(:disabled),
+.upload-sound-button:active:not(:disabled) {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.test-sound-button:focus-visible,
+.upload-sound-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+.test-sound-button:disabled {
+    color: #A3B1C6;
+    cursor: not-allowed;
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+/* New Plan Page Styles */
+.add-med-to-plan-button {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    height: 56px;
+    margin: 0 auto;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--bg-color);
+    color: var(--primary-color);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+}
+
+.add-med-to-plan-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.add-med-to-plan-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: var(--bg-color);
+    padding: 2rem;
+    border-radius: 24px;
+    box-shadow: var(--neumorph-shadow-strong);
+    width: 90%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-height: 80vh;
+}
+
+.modal-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.modal-content .medication-list {
+    max-height: 40vh;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.medication-select-item:active {
+    background-color: var(--body-bg-color);
+    box-shadow: var(--neumorph-shadow-inset);
+}
+
+.medication-select-item:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+
+.close-modal-button {
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    color: var(--primary-color);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-top: 1rem;
+}
+
+.close-modal-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.close-modal-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+
+/* Scheduled Medication Item Styles */
+.scheduled-med-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1rem 0.5rem 1rem 0;
+}
+
+.scheduled-med-item.inactive {
+    opacity: 0.6;
+}
+
+.scheduled-med-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.scheduled-med-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.edit-schedule-icon-button {
+    height: 44px;
+    width: 44px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-color);
+}
+
+.edit-schedule-icon-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.edit-schedule-icon-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+.schedule-display {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.75rem;
+    padding: 0.5rem;
+}
+
+.schedule-time-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem;
+    border-radius: 12px;
+    background-color: var(--bg-color);
+    box-shadow: var(--neumorph-shadow-inset);
+    min-height: 80px;
+    text-align: center;
+    font-family: inherit;
+    transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, opacity 0.2s ease-in-out;
+}
+
+.schedule-time-card.inactive-for-day {
+    opacity: 0.6;
+}
+
+.schedule-time-card.confirmed {
+    background-color: #e8f5e9; /* Light green background */
+    box-shadow: inset 5px 5px 10px #c8e6c9, inset -5px -5px 10px #ffffff;
+}
+
+.schedule-time-card-info {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    flex-grow: 1;
+    justify-content: center;
+}
+
+.schedule-time-card-time {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--input-text-color);
+}
+.schedule-time-card-quantity {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.schedule-time-card-days {
+    font-size: 0.7rem;
+    color: #777;
+    margin-top: 4px;
+}
+
+.confirmation-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-color);
+    outline: none;
+}
+
+.confirmation-button:disabled {
+    cursor: not-allowed;
+    color: #ccc;
+}
+
+.confirmation-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.confirmation-button .material-symbols-outlined {
+    font-size: 32px;
+}
+
+.schedule-time-card.confirmed .confirmation-button {
+    color: var(--success-color);
+}
+.schedule-time-card.missed .confirmation-button {
+    color: var(--danger-color);
+}
+
+.no-schedule-text {
+    text-align: center;
+    color: var(--text-color);
+    padding: 1rem;
+    grid-column: 1 / -1; /* Span all columns */
+}
+
+/* Schedule Edit Modal */
+.schedule-edit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 25vh;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.schedule-edit-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background-color: var(--bg-color);
+    border-radius: 12px;
+    box-shadow: var(--neumorph-shadow-inset);
+    cursor: pointer;
+    outline: none;
+}
+
+.schedule-edit-item:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+.schedule-edit-item.editing {
+    box-shadow: 0 0 0 2px var(--primary-color-light), var(--neumorph-shadow-inset);
+}
+
+.schedule-edit-item-details {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.schedule-edit-item-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.schedule-edit-item-time {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--input-text-color);
+}
+
+.schedule-edit-item-quantity {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+
+.remove-schedule-item-button {
+    height: 36px;
+    width: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--danger-color);
+}
+
+.remove-schedule-item-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(1px);
+}
+
+.remove-schedule-item-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--danger-color), var(--neumorph-shadow);
+}
+
+.schedule-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--shadow-dark);
+}
+
+.schedule-add-form-inputs {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.time-input,
+.quantity-input {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--bg-color);
+    font-size: 1rem;
+    color: var(--input-text-color);
+    font-family: 'Poppins', sans-serif;
+    outline: none;
+    box-shadow: var(--neumorph-shadow-inset);
+    height: 48px;
+}
+.time-input {
+    flex-basis: 100px;
+    text-align: center;
+}
+.quantity-input {
+    flex-grow: 1;
+    text-align: left;
+    -moz-appearance: textfield;
+}
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.time-input:focus-visible,
+.quantity-input:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow-inset);
+}
+.quantity-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.quantity-control span {
+    position: absolute;
+    right: 16px;
+    color: var(--text-color);
+    pointer-events: none;
+}
+
+.quantity-control .quantity-input {
+    padding-right: 50px;
+}
+
+.add-schedule-item-button {
+    height: 48px;
+    width: 48px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--primary-color);
+}
+
+.add-schedule-item-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+.add-schedule-item-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+
+
+.modal-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-shrink: 0;
+}
+.modal-button-primary,
+.modal-button-secondary {
+    flex-grow: 1;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+    background-color: var(--bg-color);
+    font-size: 1rem;
+    font-weight: 500;
+}
+.modal-button-primary {
+    color: var(--primary-color);
+}
+.modal-button-secondary {
+    color: var(--danger-color);
+}
+
+.modal-button-primary:active,
+.modal-button-secondary:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.modal-button-primary:focus-visible {
+     box-shadow: 0 0 0 2px var(--primary-color), var(--neumorph-shadow);
+}
+.modal-button-secondary:focus-visible {
+     box-shadow: 0 0 0 2px var(--danger-color), var(--neumorph-shadow);
+}
+
+
+/* Toggle Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+  border-radius: 28px;
+  box-shadow: var(--neumorph-shadow-inset);
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+  border-radius: 50%;
+  box-shadow: var(--neumorph-shadow);
+}
+
+input:checked + .slider {
+  background-color: var(--primary-color-light);
+}
+
+input:focus-visible + .slider {
+  box-shadow: 0 0 1px var(--primary-color-light), var(--neumorph-shadow-inset);
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(20px);
+  -ms-transform: translateX(20px);
+  transform: translateX(20px);
+}
+
+
+/* Notification Modal */
+.notification-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+}
+
+.notification-modal-content {
+    background-color: var(--bg-color);
+    padding: 2.5rem 2rem;
+    border-radius: 24px;
+    box-shadow: var(--neumorph-shadow-strong);
+    width: 90%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+.notification-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-color);
+    box-shadow: var(--neumorph-shadow);
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.notification-icon .material-symbols-outlined {
+    font-size: 48px;
+    animation: ring 1.5s infinite;
+}
+
+@keyframes ring {
+  0% { transform: rotate(0); }
+  10% { transform: rotate(30deg); }
+  20% { transform: rotate(-25deg); }
+  30% { transform: rotate(20deg); }
+  40% { transform: rotate(-15deg); }
+  50% { transform: rotate(10deg); }
+  60% { transform: rotate(-5deg); }
+  70% { transform: rotate(0); }
+  100% { transform: rotate(0); }
+}
+
+.notification-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.notification-details {
+    margin-bottom: 1rem;
+}
+
+.notification-med-name {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--input-text-color);
+}
+
+.notification-dose {
+    font-size: 1rem;
+    color: #666;
+    margin-top: 0.5rem;
+}
+
+.notification-actions {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.notification-confirm-button,
+.notification-snooze-button {
+    height: 56px;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: var(--neumorph-shadow);
+    transition: all 0.2s ease-in-out;
+    outline: none;
+}
+.notification-confirm-button:active,
+.notification-snooze-button:active {
+    box-shadow: var(--neumorph-shadow-inset);
+    transform: translateY(2px);
+}
+
+.notification-confirm-button {
+    background-color: var(--primary-color-light);
+    color: #fff;
+}
+
+.notification-snooze-button {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+.notification-confirm-button:focus-visible {
+    box-shadow: 0 0 0 3px var(--primary-color), var(--neumorph-shadow);
+}
+.notification-snooze-button:focus-visible {
+    box-shadow: 0 0 0 3px var(--shadow-dark), var(--neumorph-shadow);
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #A3B1C6;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #8e9aae;
+}
+
+/* Drag and Drop Styles */
+.drag-handle {
+    cursor: grab;
+    color: #A3B1C6;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding-right: 1rem;
+}
+.drag-handle:active {
+    cursor: grabbing;
+}
+
+.scheduled-med-item.dragging {
+    opacity: 0.4;
+}
+
+.scheduled-med-item.drop-target-top::before,
+.scheduled-med-item.drop-target-bottom::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 4px;
+    background-color: var(--primary-color-light);
+    border-radius: 2px;
+}
+
+.scheduled-med-item.drop-target-top::before {
+    top: -4px;
+}
+.scheduled-med-item.drop-target-bottom::after {
+    bottom: -4px;
+}
